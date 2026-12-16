@@ -8,7 +8,7 @@
   [![Windows Build](https://github.com/SV-stark/InvoBharat/actions/workflows/windows_build.yml/badge.svg)](https://github.com/SV-stark/InvoBharat/actions/workflows/windows_build.yml)
   [![Linux Build](https://github.com/SV-stark/InvoBharat/actions/workflows/linux_build.yml/badge.svg)](https://github.com/SV-stark/InvoBharat/actions/workflows/linux_build.yml)
   ![License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=flat-square)
-  ![Version](https://img.shields.io/badge/version-1.1.0-blue?style=flat-square)
+  ![Version](https://img.shields.io/badge/version-1.3.0-blue?style=flat-square)
 
   _Empowering freelancers and small businesses with instant, GST-compliant invoicing._
 
@@ -34,7 +34,9 @@ Generates beautiful, professional PDFs in seconds. No internet required. No subs
 | **🏢 Multi-Business** | Manage multiple distinct businesses. Each profile has its own logo, GSTIN, and client list. |
 | **📁 Client Management** | Save client details once (GSTIN, Address) and auto-fill them forever. **View Client Ledger** for transaction history. |
 | **📦 Product Library** | Manage products/services with predefined tax slabs. **HSN/SAC Lookup** with auto-fill for 100+ common codes. |
-| **💳 Payment Tracking** | Record partial payments and track **Paid/Unpaid/Partial** status with a dedicated payment history ledger. |
+| **💳 Payment & TDS Tracking** | Record partial payments and TDS deductions with quick **1% / 2% (194C) / 10% (194J)** presets, client ledger reconciliation, and a **TDS Summary (Form 26AS)** CSV export. |
+| **🧾 GST Compliance & Tally** | Supports **UTGST**, **Exports & SEZ (LUT/IGST)**, **Composition Bill of Supply**, **Cess**, **Rule 48 Multi-Copy** PDFs, **GSTR-1 Portal JSON**, **TallyPrime/ERP 9 XML**, **Period Locking**, and **Cancelled Invoices**. |
+| **🤖 Built-in MCP Server** | Standalone read-write **stdio MCP server** (`invobharat-mcp.exe`, bundled in the Windows installer) so AI assistants (Claude Desktop, Antigravity, Cursor, Codex) can query invoices/GST/TDS and create draft invoices. |
 | **📉 Aging Reports** | Visual breakdown of **Receivables** (Overdue Invoices) by aging buckets (30/60/90 days). |
 | **📧 Direct Email** | Send invoices directly via configured SMTP (e.g., Gmail) without opening an external mail client. Supported on mobile and desktop platforms. |
 | **📱 UPI QR Codes** | Dynamic, scannable UPI QR codes generated automatically on PDFs based on your configured UPI ID. |
@@ -52,7 +54,9 @@ Generates beautiful, professional PDFs in seconds. No internet required. No subs
 
 InvoBharat follows a clean, feature-organized structure:
 
+- **`bin/`**: Standalone CLI entrypoints, including `invobharat_mcp.dart` (stdio MCP server).
 - **`lib/data`**: Sqlite repository implementations and Drift database definitions.
+- **`lib/mcp`**: Pure-Dart JSON-RPC 2.0 MCP server implementation (`InvoBharatMcpServer`).
 - **`lib/models`**: Domain models (Freezed) for Invoices, Clients, Profiles, etc.
 - **`lib/providers`**: Riverpod state management and business logic.
 - **`lib/screens`**: UI screens and page layouts.
