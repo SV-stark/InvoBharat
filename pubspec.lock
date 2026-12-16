@@ -362,7 +362,7 @@ packages:
     source: hosted
     version: "2.1.0"
   file_picker_platform_interface:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
       name: file_picker_platform_interface
       sha256: "9d94eb4c82bb1cc49a986fe8c463f320c65b429c0b47caa1d3e857645babb8d4"
@@ -1443,7 +1443,7 @@ packages:
     source: hosted
     version: "1.1.0"
   xml:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
       name: xml
       sha256: e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59

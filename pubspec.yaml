@@ -63,13 +63,6 @@ dev_dependencies:
   plugin_platform_interface: ^2.1.8
 
   windows_file_picker: ^2.2.0
-dependency_overrides:
-  # Overridden for compatibility with excel package
-  xml: ^7.0.1
-  # Overridden for flutter_localizations compatibility
-  intl: ^0.20.3
-  windows_file_picker: ^2.0.0
-  file_picker_platform_interface: ^4.0.0
 
 flutter_launcher_icons:
   android: false
