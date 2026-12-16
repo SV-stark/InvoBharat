@@ -129,49 +129,54 @@ class _FluentInvoiceWizardState extends ConsumerState<FluentInvoiceWizard>
       title: Text(
         widget.invoiceToEdit == null ? 'New Invoice' : 'Edit Invoice',
       ),
-      commandBar: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ComboBox<String>(
-            value: selectedStyle,
-            items: _templateStyles
-                .map(
-                  (final s) => ComboBoxItem(value: s, child: Text('Style: $s')),
-                )
-                .toList(),
-            onChanged: (final val) {
-              if (val != null) {
-                ref.read(invoiceProvider.notifier).updateStyle(val);
-              }
-            },
+      commandBar: CommandBar(
+        mainAxisAlignment: MainAxisAlignment.end,
+        primaryItems: [
+          CommandBarBuilderItem(
+            builder: (final context, final mode, final w) => Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ComboBox<String>(
+                value: selectedStyle,
+                items: _templateStyles
+                    .map(
+                      (final s) =>
+                          ComboBoxItem(value: s, child: Text('Style: $s')),
+                    )
+                    .toList(),
+                onChanged: (final val) {
+                  if (val != null) {
+                    ref.read(invoiceProvider.notifier).updateStyle(val);
+                  }
+                },
+              ),
+            ),
+            wrappedItem: CommandBarButton(
+              icon: const Icon(FluentIcons.design),
+              label: Text('Style: $selectedStyle'),
+              onPressed: () {},
+            ),
           ),
-          const SizedBox(width: 8),
-          CommandBar(
-            mainAxisAlignment: MainAxisAlignment.end,
-            primaryItems: [
-              CommandBarButton(
-                icon: Icon(
-                  _showLivePreview
-                      ? FluentIcons.side_panel_mirrored
-                      : FluentIcons.preview,
-                ),
-                label: Text(
-                  _showLivePreview ? "Hide Live Preview" : "Live Preview",
-                ),
-                onPressed: () =>
-                    setState(() => _showLivePreview = !_showLivePreview),
-              ),
-              CommandBarButton(
-                icon: const Icon(FluentIcons.print),
-                label: const Text("Preview PDF"),
-                onPressed: () => _showPreviewDialog(invoice),
-              ),
-              CommandBarButton(
-                icon: const Icon(FluentIcons.save),
-                label: const Text("Save Invoice"),
-                onPressed: () => _saveInvoice(invoice),
-              ),
-            ],
+          CommandBarButton(
+            icon: Icon(
+              _showLivePreview
+                  ? FluentIcons.side_panel_mirrored
+                  : FluentIcons.preview,
+            ),
+            label: Text(
+              _showLivePreview ? "Hide Live Preview" : "Live Preview",
+            ),
+            onPressed: () =>
+                setState(() => _showLivePreview = !_showLivePreview),
+          ),
+          CommandBarButton(
+            icon: const Icon(FluentIcons.print),
+            label: const Text("Preview PDF"),
+            onPressed: () => _showPreviewDialog(invoice),
+          ),
+          CommandBarButton(
+            icon: const Icon(FluentIcons.save),
+            label: const Text("Save Invoice"),
+            onPressed: () => _saveInvoice(invoice),
           ),
         ],
       ),
