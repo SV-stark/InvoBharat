@@ -319,8 +319,7 @@ class ExcelExportService {
         );
         bucket['qty'] = (bucket['qty'] as double) + (item.quantity * mult);
         bucket['taxable'] =
-            (bucket['taxable'] as double) +
-            (inv.itemTaxableValue(item) * mult);
+            (bucket['taxable'] as double) + (inv.itemTaxableValue(item) * mult);
         bucket['igst'] =
             (bucket['igst'] as double) + (inv.itemIgstAmount(item) * mult);
         bucket['cgst'] =

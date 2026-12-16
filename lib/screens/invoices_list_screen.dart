@@ -128,7 +128,9 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
   @override
   Widget build(final BuildContext context) {
     final invoiceListAsync = ref.watch(invoiceListProvider);
-    final currency = ref.watch(businessProfileProvider).currency;
+    final currency = ref.watch(
+      businessProfileProvider.select((final p) => p.currency),
+    );
     final theme = Theme.of(context);
 
     return Scaffold(

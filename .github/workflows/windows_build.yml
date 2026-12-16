@@ -54,6 +54,14 @@ jobs:
       - name: Build Windows
         run: flutter build windows --release
 
+      - name: Build MCP Server
+        shell: pwsh
+        run: |
+          dart build cli --target bin/invobharat_mcp.dart -o build/mcp_bundle
+          Copy-Item -Path build/mcp_bundle/bundle/bin/invobharat_mcp.exe -Destination build/windows/x64/runner/Release/invobharat-mcp.exe -Force
+          New-Item -ItemType Directory -Force -Path build/windows/x64/runner/Release/lib | Out-Null
+          Copy-Item -Path build/mcp_bundle/bundle/lib/sqlite3.dll -Destination build/windows/x64/runner/Release/lib/sqlite3.dll -Force
+
       - name: Compile Installer
         run: |
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installers/inno_script.iss

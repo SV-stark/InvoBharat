@@ -133,19 +133,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.switch_account),
+            tooltip: "Switch Profile",
+            onPressed: () => _showProfileSwitcher(context, ref),
+          ),
+          IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: () => ref.refresh(invoiceListProvider),
+            tooltip: "Refresh",
+            onPressed: () => ref.invalidate(invoiceListProvider),
           ),
           IconButton(
             icon: const Icon(Icons.settings),
+            tooltip: "Settings",
             onPressed: () => context.push('/settings'),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showProfileSwitcher(context, ref),
-        tooltip: "Switch Profile",
-        child: const Icon(Icons.switch_account),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/invoice-form'),
+        tooltip: "New Invoice",
+        icon: const Icon(Icons.add),
+        label: const Text("New Invoice"),
       ),
       body: invoiceListAsync.when(
         loading: () => Skeletonizer(
@@ -176,13 +184,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
           final previousPeriodInvoices = _getPreviousPeriodInvoices(invoices);
 
-          return _DashboardContent(
-            profile: profile,
-            invoices: filteredInvoices,
-            previousInvoices: previousPeriodInvoices,
-            selectedFilter: _selectedFilter,
-            onFilterSelected: _updateDateRange,
-            dateRange: _dateRange,
+          return RefreshIndicator(
+            onRefresh: () async {
+              ref.invalidate(invoiceListProvider);
+            },
+            child: _DashboardContent(
+              profile: profile,
+              invoices: filteredInvoices,
+              previousInvoices: previousPeriodInvoices,
+              selectedFilter: _selectedFilter,
+              onFilterSelected: _updateDateRange,
+              dateRange: _dateRange,
+            ),
           );
         },
       ),

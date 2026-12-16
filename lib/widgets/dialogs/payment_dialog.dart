@@ -1,8 +1,10 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:invobharat/utils/constants.dart';
+import 'package:invobharat/utils/tds_utils.dart';
 
 class PaymentDialog extends StatefulWidget {
   final double balanceDue;
+  final double? taxableValue;
   final String currencySymbol;
   final void Function(
     double amount,
@@ -16,6 +18,7 @@ class PaymentDialog extends StatefulWidget {
   const PaymentDialog({
     super.key,
     required this.balanceDue,
+    this.taxableValue,
     required this.currencySymbol,
     required this.onConfirm,
   });
@@ -74,16 +77,61 @@ class _PaymentDialogState extends State<PaymentDialog> {
           const SizedBox(height: 10),
           InfoLabel(
             label: "TDS Deducted (Optional)",
-            child: TextBox(
-              controller: _tdsController,
-              placeholder: "e.g. 194J / 194C TDS withheld by client",
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              prefix: Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Text(widget.currencySymbol),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextBox(
+                  controller: _tdsController,
+                  placeholder: "e.g. 194J / 194C TDS withheld by client",
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  prefix: Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text(widget.currencySymbol),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final preset in TdsUtils.defaultPresets)
+                      Button(
+                        onPressed: () {
+                          final calc = TdsUtils.calculate(
+                            balanceDue: widget.balanceDue,
+                            ratePercent: preset.ratePercent,
+                            taxableBase: widget.taxableValue,
+                          );
+                          setState(() {
+                            _tdsController.text = calc.tdsAmount
+                                .toStringAsFixed(2);
+                            _amountController.text = calc.netCashAmount
+                                .toStringAsFixed(2);
+                          });
+                        },
+                        child: Text(
+                          preset.label,
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                      ),
+                    Button(
+                      onPressed: () {
+                        setState(() {
+                          _tdsController.text = '0.00';
+                          _amountController.text = widget.balanceDue
+                              .toStringAsFixed(2);
+                        });
+                      },
+                      child: const Text(
+                        'Clear',
+                        style: TextStyle(fontSize: 11),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 10),

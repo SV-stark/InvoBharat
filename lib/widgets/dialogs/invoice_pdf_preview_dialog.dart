@@ -130,7 +130,10 @@ class _InvoicePdfPreviewDialogState
                           };
                           return DropdownMenuItem(
                             value: c,
-                            child: Text(label, style: theme.textTheme.bodySmall),
+                            child: Text(
+                              label,
+                              style: theme.textTheme.bodySmall,
+                            ),
                           );
                         }).toList(),
                         onChanged: (final val) {

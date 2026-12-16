@@ -17,7 +17,9 @@ final invoiceListProvider = FutureProvider<List<Invoice>>((final ref) async {
   return ref.watch(invoiceRepositoryProvider).getAllInvoices();
 });
 
-final trashedInvoicesProvider = FutureProvider<List<Invoice>>((final ref) async {
+final trashedInvoicesProvider = FutureProvider<List<Invoice>>((
+  final ref,
+) async {
   return ref.watch(invoiceRepositoryProvider).getTrashedInvoices();
 });
 

@@ -52,7 +52,10 @@ class DashboardHeroStatCard extends StatelessWidget {
       ),
     );
     if (onTap == null) return card;
-    return GestureDetector(onTap: onTap, child: card);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(onTap: onTap, child: card),
+    );
   }
 }
 
@@ -79,7 +82,14 @@ class DashboardStatCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 24, color: color),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 20, color: color),
+          ),
           const Gap(12),
           Text(
             value,
@@ -95,7 +105,10 @@ class DashboardStatCard extends StatelessWidget {
       ),
     );
     if (onTap == null) return card;
-    return GestureDetector(onTap: onTap, child: card);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(onTap: onTap, child: card),
+    );
   }
 }
 
@@ -119,29 +132,35 @@ class InvoiceStatusBadge extends StatelessWidget {
     } else if (lifecycleStatus == 'Sent' || lifecycleStatus == 'Viewed') {
       text = lifecycleStatus;
       color = Colors.blue;
-      if (paymentStatus == 'Overdue') {
-        text = "$lifecycleStatus (Overdue)";
-        color = Colors.orange;
-      }
     }
 
-    // Payment status overrides lifecycle for Paid/Partial
+    // Payment status overrides lifecycle for Paid/Partial/Overdue
     if (paymentStatus == 'Paid') {
       text = "Paid";
       color = Colors.green;
     } else if (paymentStatus == 'Partial') {
       text = "Partial Paid";
       color = Colors.teal;
+    } else if (paymentStatus == 'Overdue') {
+      text = lifecycleStatus == 'Draft' ? 'Draft (Overdue)' : 'Overdue';
+      color = Colors.red;
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
-      child: Text(text, style: TextStyle(fontSize: 10, color: color)),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
+      ),
     );
   }
 }

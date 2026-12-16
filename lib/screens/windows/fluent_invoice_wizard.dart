@@ -21,6 +21,9 @@ import 'package:invobharat/screens/windows/widgets/wizard_add_client_dialog.dart
 import 'package:invobharat/screens/windows/widgets/invoice_item_dialog.dart';
 import 'package:invobharat/widgets/dialogs/invoice_pdf_preview_dialog.dart';
 import 'package:invobharat/screens/windows/wizard/wizard_sections.dart';
+import 'package:invobharat/providers/app_config_provider.dart';
+import 'package:invobharat/utils/pdf_generator.dart';
+import 'package:printing/printing.dart';
 
 class FluentInvoiceWizard extends ConsumerStatefulWidget {
   final Invoice? invoiceToEdit;
@@ -40,6 +43,16 @@ class _FluentInvoiceWizardState extends ConsumerState<FluentInvoiceWizard>
 
   // Controller for comments/terms field (must NOT be created in build)
   late TextEditingController _commentsCtrl;
+  bool _showLivePreview = false;
+
+  static const List<String> _templateStyles = [
+    'Modern',
+    'Professional',
+    'Minimal',
+    'Classic',
+    'Corporate',
+    'Creative',
+  ];
 
   @override
   void initState() {
@@ -101,27 +114,53 @@ class _FluentInvoiceWizardState extends ConsumerState<FluentInvoiceWizard>
   @override
   Widget build(final BuildContext context) {
     final invoice = ref.watch(invoiceProvider);
+    final selectedStyle = _templateStyles.contains(invoice.style)
+        ? invoice.style
+        : 'Modern';
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.escape): () {
-          Navigator.maybePop(context);
-        },
-      },
-      child: ScaffoldPage.scrollable(
-        header: PageHeader(
-          leading: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: IconButton(
-              icon: const Icon(FluentIcons.back),
-              onPressed: () => Navigator.maybePop(context),
-            ),
+    final header = PageHeader(
+      leading: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: IconButton(
+          icon: const Icon(FluentIcons.back),
+          onPressed: () => Navigator.maybePop(context),
+        ),
+      ),
+      title: Text(
+        widget.invoiceToEdit == null ? 'New Invoice' : 'Edit Invoice',
+      ),
+      commandBar: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ComboBox<String>(
+            value: selectedStyle,
+            items: _templateStyles
+                .map(
+                  (final s) => ComboBoxItem(value: s, child: Text('Style: $s')),
+                )
+                .toList(),
+            onChanged: (final val) {
+              if (val != null) {
+                ref.read(invoiceProvider.notifier).updateStyle(val);
+              }
+            },
           ),
-          title: Text(
-            widget.invoiceToEdit == null ? 'New Invoice' : 'Edit Invoice',
-          ),
-          commandBar: CommandBar(
+          const SizedBox(width: 8),
+          CommandBar(
+            mainAxisAlignment: MainAxisAlignment.end,
             primaryItems: [
+              CommandBarButton(
+                icon: Icon(
+                  _showLivePreview
+                      ? FluentIcons.side_panel_mirrored
+                      : FluentIcons.preview,
+                ),
+                label: Text(
+                  _showLivePreview ? "Hide Live Preview" : "Live Preview",
+                ),
+                onPressed: () =>
+                    setState(() => _showLivePreview = !_showLivePreview),
+              ),
               CommandBarButton(
                 icon: const Icon(FluentIcons.print),
                 label: const Text("Preview PDF"),
@@ -134,23 +173,83 @@ class _FluentInvoiceWizardState extends ConsumerState<FluentInvoiceWizard>
               ),
             ],
           ),
-        ),
-        children: [
-          _buildDetailsSection(),
-          const SizedBox(height: 20),
-          const Divider(),
-          const SizedBox(height: 20),
-          _buildItemsSection(),
-          const SizedBox(height: 20),
-          const WizardPaymentHistorySection(),
-          if (ref.watch(invoiceProvider).payments.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            const Divider(),
-            const SizedBox(height: 20),
-          ],
-          WizardFooterSection(commentsCtrl: _commentsCtrl),
         ],
       ),
+    );
+
+    final formChildren = [
+      _buildDetailsSection(),
+      const SizedBox(height: 20),
+      const Divider(),
+      const SizedBox(height: 20),
+      _buildItemsSection(),
+      const SizedBox(height: 20),
+      const WizardPaymentHistorySection(),
+      if (invoice.payments.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        const Divider(),
+        const SizedBox(height: 20),
+      ],
+      WizardFooterSection(commentsCtrl: _commentsCtrl),
+    ];
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          Navigator.maybePop(context);
+        },
+        const SingleActivator(LogicalKeyboardKey.keyS, control: true): () =>
+            _saveInvoice(invoice),
+      },
+      child: _showLivePreview
+          ? ScaffoldPage(
+              header: header,
+              content: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    flex: 6,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: formChildren,
+                      ),
+                    ),
+                  ),
+                  const Divider(direction: Axis.vertical),
+                  Expanded(
+                    flex: 4,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Card(
+                        padding: EdgeInsets.zero,
+                        child: KeyedSubtree(
+                          key: ValueKey(
+                            'live_pdf_${invoice.style}_${invoice.items.length}_${invoice.grandTotal}_${invoice.invoiceNo}',
+                          ),
+                          child: PdfPreview(
+                            build: (final format) => generateInvoicePdf(
+                              invoice,
+                              ref.read(businessProfileProvider),
+                              showHsnSummary: ref
+                                  .read(appConfigProvider)
+                                  .showHsnSummaryInPdf,
+                            ),
+                            canChangeOrientation: false,
+                            canChangePageFormat: false,
+                            canDebug: false,
+                            allowPrinting: false,
+                            allowSharing: false,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : ScaffoldPage.scrollable(header: header, children: formChildren),
     );
   }
 
@@ -289,7 +388,10 @@ class _FluentInvoiceWizardState extends ConsumerState<FluentInvoiceWizard>
                 child: ComboBox<SupplyType>(
                   value: invoice.supplyType,
                   items: SupplyType.values
-                      .map((final s) => ComboBoxItem(value: s, child: Text(s.label)))
+                      .map(
+                        (final s) =>
+                            ComboBoxItem(value: s, child: Text(s.label)),
+                      )
                       .toList(),
                   onChanged: (final v) {
                     if (v != null) notifier.updateSupplyType(v);

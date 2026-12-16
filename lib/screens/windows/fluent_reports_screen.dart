@@ -9,6 +9,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:invobharat/providers/aging_report_provider.dart';
 import 'package:invobharat/providers/invoice_repository_provider.dart';
 import 'package:invobharat/providers/business_profile_provider.dart';
+import 'package:invobharat/screens/windows/reports/tds_report_view.dart';
 import 'package:invobharat/services/audit_service.dart';
 import 'package:invobharat/services/gstr3b_service.dart';
 import 'package:invobharat/services/gstr_service.dart';
@@ -39,6 +40,7 @@ class _FluentReportsScreenState extends ConsumerState<FluentReportsScreen> {
     {'icon': FluentIcons.clock, 'label': 'Receivables Aging'},
     {'icon': FluentIcons.financial, 'label': 'GST Reports (GSTR)'},
     {'icon': FluentIcons.bulleted_list, 'label': 'Sequence Audit'},
+    {'icon': FluentIcons.money, 'label': 'TDS Summary (26AS)'},
   ];
 
   @override
@@ -112,6 +114,8 @@ class _FluentReportsScreenState extends ConsumerState<FluentReportsScreen> {
         return const GstReportsView();
       case 2:
         return const SequenceAuditView();
+      case 3:
+        return const TdsReportView();
       default:
         return const Center(child: Text('Select a report'));
     }
@@ -912,10 +916,11 @@ class _GstReportsViewState extends ConsumerState<GstReportsView> {
         return;
       }
       final profile = ref.read(businessProfileProvider);
-      final xmlContent = await TallyXmlExportService().generateTallySalesXmlAsync(
-        invoices,
-        companyName: profile.companyName,
-      );
+      final xmlContent = await TallyXmlExportService()
+          .generateTallySalesXmlAsync(
+            invoices,
+            companyName: profile.companyName,
+          );
       final bytes = Uint8List.fromList(utf8.encode(xmlContent));
       final timestamp = DateFormat('yyyyMMdd_HHmm').format(DateTime.now());
       final savedPath = await FileSaver.instance.saveFile(

@@ -15,6 +15,13 @@ import 'package:invobharat/screens/windows/fluent_estimates_screen.dart';
 import 'package:invobharat/screens/windows/fluent_item_templates_screen.dart';
 import 'package:invobharat/screens/windows/fluent_reports_screen.dart';
 import 'package:invobharat/providers/app_config_provider.dart';
+import 'package:invobharat/providers/bank_provider.dart';
+import 'package:invobharat/providers/business_profile_provider.dart';
+import 'package:invobharat/providers/client_provider.dart';
+import 'package:invobharat/providers/estimate_provider.dart';
+import 'package:invobharat/providers/invoice_repository_provider.dart';
+import 'package:invobharat/providers/item_template_provider.dart';
+import 'package:invobharat/providers/recurring_provider.dart';
 
 class FluentHome extends ConsumerStatefulWidget {
   final int? initialTab;
@@ -26,11 +33,35 @@ class FluentHome extends ConsumerStatefulWidget {
 
 class _FluentHomeState extends ConsumerState<FluentHome> {
   late int topIndex;
+  final FlyoutController _profileFlyoutController = FlyoutController();
 
   @override
   void initState() {
     super.initState();
     topIndex = widget.initialTab ?? 0;
+  }
+
+  @override
+  void dispose() {
+    _profileFlyoutController.dispose();
+    super.dispose();
+  }
+
+  void _refreshAllData() {
+    ref.invalidate(invoiceListProvider);
+    ref.invalidate(clientListProvider);
+    ref.invalidate(estimateListProvider);
+    ref.invalidate(recurringListProvider);
+    ref.invalidate(bankListProvider);
+    ref.invalidate(itemTemplateListProvider);
+    displayInfoBar(
+      context,
+      builder: (final ctx, final close) => InfoBar(
+        title: const Text('Refreshed'),
+        content: const Text('All invoices, clients, and reports synced.'),
+        onClose: close,
+      ),
+    );
   }
 
   @override
@@ -46,18 +77,42 @@ class _FluentHomeState extends ConsumerState<FluentHome> {
 
   @override
   Widget build(final BuildContext context) {
+    final activeProfile = ref.watch(businessProfileProvider);
+    final profiles = ref.watch(businessProfileListProvider);
+    final paneDisplayMode = ref.watch(
+      appConfigProvider.select((final c) => c.paneDisplayMode),
+    );
+
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () {
-          // Only pop if there isn't an active modal or unexpected focus
-          // Better to use Navigator.maybePop which respects routing.
-          // But we want to ensure it doesn't close if a dropdown/overlay is open?
-          // Fluent UI's FlyingWidget or similar usually handles Esc.
-          // We can check if we can pop.
           if (Navigator.canPop(context)) {
             Navigator.maybePop(context);
           }
         },
+        const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
+            setState(() => topIndex = 1),
+        const SingleActivator(LogicalKeyboardKey.keyR, control: true):
+            _refreshAllData,
+        const SingleActivator(LogicalKeyboardKey.f5): _refreshAllData,
+        const SingleActivator(LogicalKeyboardKey.comma, control: true): () =>
+            setState(() => topIndex = 7),
+        const SingleActivator(LogicalKeyboardKey.digit1, control: true): () =>
+            setState(() => topIndex = 0),
+        const SingleActivator(LogicalKeyboardKey.digit2, control: true): () =>
+            setState(() => topIndex = 1),
+        const SingleActivator(LogicalKeyboardKey.digit3, control: true): () =>
+            setState(() => topIndex = 2),
+        const SingleActivator(LogicalKeyboardKey.digit4, control: true): () =>
+            setState(() => topIndex = 3),
+        const SingleActivator(LogicalKeyboardKey.digit5, control: true): () =>
+            setState(() => topIndex = 4),
+        const SingleActivator(LogicalKeyboardKey.digit6, control: true): () =>
+            setState(() => topIndex = 5),
+        const SingleActivator(LogicalKeyboardKey.digit7, control: true): () =>
+            setState(() => topIndex = 6),
+        const SingleActivator(LogicalKeyboardKey.digit8, control: true): () =>
+            setState(() => topIndex = 7),
       },
       child: NavigationView(
         titleBar: Padding(
@@ -70,9 +125,85 @@ class _FluentHomeState extends ConsumerState<FluentHome> {
                 'InvoBharat',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
               ),
+              const SizedBox(width: 16),
+              FlyoutTarget(
+                controller: _profileFlyoutController,
+                child: Tooltip(
+                  message: 'Switch Business Profile',
+                  child: Button(
+                    onPressed: () {
+                      _profileFlyoutController.showFlyout(
+                        builder: (final flyoutCtx) => MenuFlyout(
+                          items: [
+                            for (final p in profiles)
+                              MenuFlyoutItem(
+                                leading: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: Color(p.colorValue),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                text: Text(
+                                  p.companyName.isEmpty
+                                      ? 'Unnamed Profile'
+                                      : p.companyName,
+                                  style: TextStyle(
+                                    fontWeight: p.id == activeProfile.id
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                                trailing: p.id == activeProfile.id
+                                    ? const Icon(
+                                        FluentIcons.check_mark,
+                                        size: 12,
+                                      )
+                                    : null,
+                                onPressed: () {
+                                  ref
+                                      .read(activeProfileIdProvider.notifier)
+                                      .selectProfile(p.id);
+                                  Flyout.of(flyoutCtx).close();
+                                },
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 9,
+                          height: 9,
+                          decoration: BoxDecoration(
+                            color: Color(activeProfile.colorValue),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 180),
+                          child: Text(
+                            activeProfile.companyName.isEmpty
+                                ? 'Select Profile'
+                                : activeProfile.companyName,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Icon(FluentIcons.chevron_down, size: 10),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
               const Spacer(),
               Tooltip(
-                message: 'New Invoice',
+                message: 'New Invoice (Ctrl+N)',
                 child: IconButton(
                   icon: const Icon(FluentIcons.add),
                   onPressed: () => setState(() => topIndex = 1),
@@ -80,7 +211,7 @@ class _FluentHomeState extends ConsumerState<FluentHome> {
               ),
               const SizedBox(width: 8),
               Tooltip(
-                message: 'New Client',
+                message: 'Clients (Ctrl+6)',
                 child: IconButton(
                   icon: const Icon(FluentIcons.contact),
                   onPressed: () => setState(() => topIndex = 5),
@@ -88,12 +219,10 @@ class _FluentHomeState extends ConsumerState<FluentHome> {
               ),
               const SizedBox(width: 8),
               Tooltip(
-                message: 'Refresh',
+                message: 'Refresh (Ctrl+R / F5)',
                 child: IconButton(
                   icon: const Icon(FluentIcons.refresh),
-                  onPressed: () {
-                    // Global refresh logic if needed
-                  },
+                  onPressed: _refreshAllData,
                 ),
               ),
             ],
@@ -102,7 +231,7 @@ class _FluentHomeState extends ConsumerState<FluentHome> {
         pane: NavigationPane(
           selected: topIndex,
           onChanged: (final index) => setState(() => topIndex = index),
-          displayMode: ref.watch(appConfigProvider).paneDisplayMode,
+          displayMode: paneDisplayMode,
           items: [
             PaneItem(
               icon: const Icon(FluentIcons.home),

@@ -92,9 +92,7 @@ void main() {
           return db;
         }),
       ],
-      child: const MaterialApp(
-        home: DashboardScreen(),
-      ),
+      child: const MaterialApp(home: DashboardScreen()),
     );
   }
 

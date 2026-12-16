@@ -101,7 +101,8 @@ class TallyXmlExportService {
         final isCreditNote = inv.type == InvoiceType.creditNote;
         final sign = isCreditNote ? -1.0 : 1.0;
 
-        final entries = <({String ledger, bool isDeemedPositive, double amount})>[];
+        final entries =
+            <({String ledger, bool isDeemedPositive, double amount})>[];
 
         final partyAmt = -inv.grandTotal * sign;
         entries.add((

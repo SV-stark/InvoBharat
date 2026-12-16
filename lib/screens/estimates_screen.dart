@@ -51,7 +51,9 @@ class _EstimatesScreenState extends ConsumerState<EstimatesScreen> {
   Widget build(final BuildContext context) {
     final estimatesAsync = ref.watch(estimateListProvider);
     final theme = Theme.of(context);
-    final currency = ref.watch(businessProfileProvider).currency;
+    final currency = ref.watch(
+      businessProfileProvider.select((final p) => p.currency),
+    );
 
     return Scaffold(
       appBar: AppBar(

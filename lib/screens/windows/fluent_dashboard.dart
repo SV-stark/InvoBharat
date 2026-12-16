@@ -102,9 +102,7 @@ class _FluentDashboardState extends ConsumerState<FluentDashboard> {
                       children: [
                         const Icon(FluentIcons.delete, size: 14),
                         const Gap(6),
-                        Text(
-                          trashCount > 0 ? "Trash ($trashCount)" : "Trash",
-                        ),
+                        Text(trashCount > 0 ? "Trash ($trashCount)" : "Trash"),
                       ],
                     ),
                   );
@@ -852,6 +850,7 @@ class _FluentDashboardState extends ConsumerState<FluentDashboard> {
       context: ctx,
       builder: (final dialogCtx) => PaymentDialog(
         balanceDue: invoice.balanceDue,
+        taxableValue: invoice.totalTaxableValue,
         currencySymbol: ref.read(businessProfileProvider).currency,
         onConfirm:
             (
@@ -1315,10 +1314,7 @@ class _FluentDashboardState extends ConsumerState<FluentDashboard> {
                             ),
                             const Gap(8),
                             IconButton(
-                              icon: Icon(
-                                FluentIcons.delete,
-                                color: Colors.red,
-                              ),
+                              icon: Icon(FluentIcons.delete, color: Colors.red),
                               onPressed: () =>
                                   InvoiceActions.permanentlyDeleteInvoice(
                                     ref,

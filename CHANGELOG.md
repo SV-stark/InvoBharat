@@ -5,9 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-16
 
 ### Added
+- **Standalone Read-Write MCP Server (`invobharat-mcp`)**: Added `lib/mcp/invobharat_mcp_server.dart` and `bin/invobharat_mcp.dart` (stdio JSON-RPC 2.0 MCP server backed by `sqlite3`) with 9 tools (`list_profiles`, `list_clients`, `upsert_client`, `list_invoices`, `get_invoice_details`, `create_draft_invoice`, `record_payment`, `get_tds_26as_summary`, `get_gst_summary`), plus CI/Inno Setup bundling of `invobharat-mcp.exe` and `sqlite3.dll`.
+- **TDS % Presets & Form 26AS Reconciliation Report**: Added `TdsUtils` (`1% 194C Ind`, `2% 194C Co`, `10% 194J`) quick presets in Fluent and Material payment dialogs, and a new **TDS Summary (26AS)** tab in Fluent Reports with Financial Year filtering, client-wise expandable breakdowns, and CSV export (`TdsReportView` / `tdsReportProvider`).
+- **Desktop Title Bar, Shortcuts & Live PDF Preview**: Added a title-bar Business Profile switcher pill, functional global Refresh button, desktop keyboard shortcuts (`Ctrl+N`, `Ctrl+R`/`F5`, `Ctrl+,`, `Ctrl+1..8`, `Ctrl+S`), and an inline **Live Preview** split-pane + template style selector in `FluentInvoiceWizard`.
 - **Cancelled Invoices & GSTR-1 Table 13 (`doc_issue`)**: Added `Cancel Invoice` action with optional cancellation reason, preserving invoice sequence integrity for GST audit compliance, stamping `CANCELLED` on PDFs, excluding cancelled invoices from dashboard stats and GSTR tax tables, and reporting them in GSTR-1 Portal JSON `doc_issue`.
 - **Period Locking ("Close the Books")**: Added `booksLockedUntil` per business profile (Settings → Business Info) to prevent creating, editing, cancelling, or deleting invoices dated on or before a locked filing period.
 - **Soft-Delete & Trash Bin**: Invoices now soft-delete (`deletedAt`) to a **Trash** bin accessible from the Fluent Dashboard, supporting **Restore**, **Delete Permanently**, and **Empty Trash**.
@@ -18,7 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Per-Line GST Cess**: Added `cessRate` on invoice items with proportional discount handling across totals, PDFs, GSTR-1 (`csamt`), GSTR-3B, and E-Invoice/E-Way Bill JSONs.
 - **Rule 48 Multi-Copy & PDF Watermarks**: Added `ORIGINAL FOR RECIPIENT`, `DUPLICATE FOR TRANSPORTER`, and `TRIPLICATE FOR SUPPLIER` copy labels in the PDF preview dialog and diagonal `DRAFT` / `CANCELLED` watermarks across all 6 PDF templates.
 - **Tally XML Export (CA Bridge)**: Added `TallyXmlExportService` (`Export Tally XML (.xml)` in Fluent Reports) generating balanced TallyPrime / Tally.ERP 9 XML vouchers (`Sales`, `Credit Note`, `Debit Note`, `Output UTGST`, `Output GST Cess`, `Round Off`, and `<ISCANCELLED>Yes</ISCANCELLED>`).
-- **Database Schema v20 & Tests**: Added Drift v20 migration and `test/services/gst_bookkeeping_features_test.dart` covering all new GST, bookkeeping, database, and PDF features.
+- **Database Schema v20 & Tests**: Added Drift v20 migration and `test/services/gst_bookkeeping_features_test.dart` covering all new GST, bookkeeping, database, and PDF features, plus `test/utils/tds_utils_test.dart`, `test/providers/tds_report_provider_test.dart`, and `test/mcp/invobharat_mcp_server_test.dart`.
+
+### Changed
+- **Material Settings Modularization**: Split `settings_screen.dart` into focused tab widgets under `lib/screens/settings/` (`MaterialBanksTab`, `MaterialProfilesTab`, `MaterialBackupTab`, `MaterialEmailTab`, `CustomColorPickerDialog`).
+- **Fluent & Material UI Polish**: Added `MouseRegion` click cursors, icon badge styling, and pill-shaped `InvoiceStatusBadge` (`Overdue` in red) on the Fluent dashboard; switched the Material dashboard FAB to **New Invoice**, moved profile switching to the `AppBar`, and added pull-to-refresh (`RefreshIndicator`).
+- **Riverpod Rebuild Optimizations**: Scoped `businessProfileProvider` and `appConfigProvider` watches with `.select(...)` across `InvoBharatApp`, `FluentHome`, `EstimatesScreen`, `InvoicesListScreen`, `InvoiceDetailScreen`, and `BankingSettingsTab`.
 
 ## [1.2.0] - 2026-11-14
 

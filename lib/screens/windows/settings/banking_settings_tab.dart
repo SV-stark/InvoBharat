@@ -114,7 +114,9 @@ class BankingSettingsTab extends ConsumerWidget {
               child: InfoLabel(
                 label: "UPI ID (VPA)",
                 child: TextFormBox(
-                  initialValue: ref.watch(businessProfileProvider).upiId,
+                  initialValue: ref.watch(
+                    businessProfileProvider.select((final p) => p.upiId),
+                  ),
                   placeholder: "e.g. name@bank",
                   validator: Validators.vpa,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -132,7 +134,9 @@ class BankingSettingsTab extends ConsumerWidget {
               child: InfoLabel(
                 label: "UPI Name",
                 child: TextFormBox(
-                  initialValue: ref.watch(businessProfileProvider).upiName,
+                  initialValue: ref.watch(
+                    businessProfileProvider.select((final p) => p.upiName),
+                  ),
                   placeholder: "e.g. Business Name",
                   onChanged: (final v) {
                     final profile = ref.read(businessProfileProvider);

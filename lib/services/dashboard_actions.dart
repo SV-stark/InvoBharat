@@ -148,7 +148,9 @@ class DashboardActions {
   }
 
   static Map<String, dynamic> calculateStats(final List<Invoice> invoices) {
-    final active = invoices.where((final inv) => !inv.isCancelled && !inv.isDeleted);
+    final active = invoices.where(
+      (final inv) => !inv.isCancelled && !inv.isDeleted,
+    );
     return {
       'revenue': active.fold(
         0.0,

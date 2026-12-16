@@ -87,14 +87,16 @@ class InvoBharatApp extends ConsumerWidget {
 
   @override
   Widget build(final BuildContext context, final WidgetRef ref) {
-    final profile = ref.watch(businessProfileProvider);
+    final profileColorValue = ref.watch(
+      businessProfileProvider.select((final p) => p.colorValue),
+    );
     final appInit = ref.watch(appInitializationProvider);
 
     final isDesktop = !kIsWeb && (Platform.isWindows || Platform.isLinux);
 
     return appInit.when(
       data: (_) {
-        final profileColor = Color(profile.colorValue);
+        final profileColor = Color(profileColorValue);
         if (isDesktop) {
           final accentColor = _getAccentColor(profileColor);
           return fluent.FluentApp.router(

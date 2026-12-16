@@ -16,10 +16,7 @@ class PeriodLockedException implements Exception {
 }
 
 class InvoiceActions {
-  static void _ensureNotLocked(
-    final WidgetRef ref,
-    final DateTime date,
-  ) {
+  static void _ensureNotLocked(final WidgetRef ref, final DateTime date) {
     final profile = ref.read(businessProfileProvider);
     if (profile.isDateLocked(date)) {
       final lock = profile.booksLockedUntil!;

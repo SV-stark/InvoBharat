@@ -87,10 +87,7 @@ abstract class BasePdfTemplate implements InvoiceTemplate {
       padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       margin: const pw.EdgeInsets.only(bottom: 4),
       decoration: pw.BoxDecoration(
-        border: pw.Border.all(
-          color: borderColor ?? textColor,
-          width: 0.6,
-        ),
+        border: pw.Border.all(color: borderColor ?? textColor, width: 0.6),
         borderRadius: const pw.BorderRadius.all(pw.Radius.circular(3)),
       ),
       child: pw.Text(
@@ -679,12 +676,7 @@ abstract class BasePdfTemplate implements InvoiceTemplate {
         buildSummaryRow("Amount Paid", invoice.totalCashPaid, symbol),
       if (invoice.totalTdsDeducted > 0)
         buildSummaryRow("TDS Deducted", invoice.totalTdsDeducted, symbol),
-      buildSummaryRow(
-        "Balance Due",
-        invoice.balanceDue,
-        symbol,
-        isBold: true,
-      ),
+      buildSummaryRow("Balance Due", invoice.balanceDue, symbol, isBold: true),
     ];
   }
 

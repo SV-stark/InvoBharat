@@ -185,13 +185,10 @@ class GstrService {
     final String gstin = '',
     final String fp = '',
   }) {
-    final nonDeletedInvoices = invoices
-        .where((inv) => !inv.isDeleted)
-        .toList();
+    final nonDeletedInvoices = invoices.where((inv) => !inv.isDeleted).toList();
     final validInvoices = nonDeletedInvoices
         .where(
-          (inv) =>
-              inv.type != InvoiceType.deliveryChallan && !inv.isCancelled,
+          (inv) => inv.type != InvoiceType.deliveryChallan && !inv.isCancelled,
         )
         .toList();
 
@@ -251,7 +248,9 @@ class GstrService {
         bucket['csamt'] = bucket['csamt']! + csamt;
 
         // Populate HSN summary
-        final hsnCode = item.cleanSacCode.isEmpty ? '998311' : item.cleanSacCode;
+        final hsnCode = item.cleanSacCode.isEmpty
+            ? '998311'
+            : item.cleanSacCode;
         final uqc = item.codeType == 'SAC'
             ? 'NA'
             : EInvoiceExporter.getGstUnitCode(item.unit);

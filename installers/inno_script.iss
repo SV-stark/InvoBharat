@@ -3,8 +3,8 @@
 ; (To generate a new GUID, click Tools | Generate GUID inside the IDE.)
 AppId={{22814835-D6A8-4107-B6DF-90518D4D6B9C}
 AppName=InvoBharat
-AppVersion=1.2.0
-;AppVerName=InvoBharat 1.2.0
+AppVersion=1.3.0
+;AppVerName=InvoBharat 1.3.0
 AppPublisher=InvoBharat Team
 DefaultDirName={autopf}\InvoBharat
 DisableProgramGroupPage=yes
@@ -27,6 +27,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; IMPORTANT: check the path to your build output. 
 ; For Flutter, it is usually build\windows\x64\runner\Release\ (for x64)
 Source: "..\build\windows\x64\runner\Release\invobharat.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\build\windows\x64\runner\Release\invobharat-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 

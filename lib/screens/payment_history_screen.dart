@@ -225,8 +225,9 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                           Text(
                             payment.amount.toIndianFormat(
                               includeSymbol: true,
-                              symbol:
-                                  ref.read(businessProfileProvider).currency,
+                              symbol: ref
+                                  .read(businessProfileProvider)
+                                  .currency,
                             ),
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,

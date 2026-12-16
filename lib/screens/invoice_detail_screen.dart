@@ -13,6 +13,7 @@ import 'package:invobharat/models/invoice.dart';
 import 'package:invobharat/models/payment_transaction.dart';
 import 'package:invobharat/models/recurring_profile.dart'; // New
 import 'package:invobharat/providers/invoice_repository_provider.dart';
+import 'package:invobharat/utils/tds_utils.dart';
 import 'package:invobharat/utils/formatters.dart';
 import 'package:invobharat/providers/recurring_provider.dart'; // New
 
@@ -63,6 +64,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
       builder: (final ctx) => _PaymentDialog(
         invoiceId: _invoice.id!,
         balanceDue: _invoice.balanceDue,
+        taxableValue: _invoice.totalTaxableValue,
       ),
     );
 
@@ -743,8 +745,13 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
 class _PaymentDialog extends ConsumerStatefulWidget {
   final String invoiceId;
   final double balanceDue;
+  final double? taxableValue;
 
-  const _PaymentDialog({required this.invoiceId, required this.balanceDue});
+  const _PaymentDialog({
+    required this.invoiceId,
+    required this.balanceDue,
+    this.taxableValue,
+  });
 
   @override
   ConsumerState<_PaymentDialog> createState() => _PaymentDialogState();
@@ -773,12 +780,15 @@ class _PaymentDialogState extends ConsumerState<_PaymentDialog> {
 
   @override
   Widget build(final BuildContext context) {
-    final currency = ref.watch(businessProfileProvider).currency; // NEW
+    final currency = ref.watch(
+      businessProfileProvider.select((final p) => p.currency),
+    );
     return AlertDialog(
       title: const Text("Record Payment"),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
               controller: _amountCtrl,
@@ -796,6 +806,42 @@ class _PaymentDialogState extends ConsumerState<_PaymentDialog> {
                 prefixText: currency,
               ),
               keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                for (final preset in TdsUtils.defaultPresets)
+                  ActionChip(
+                    label: Text(
+                      preset.label,
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                    onPressed: () {
+                      final calc = TdsUtils.calculate(
+                        balanceDue: widget.balanceDue,
+                        ratePercent: preset.ratePercent,
+                        taxableBase: widget.taxableValue,
+                      );
+                      setState(() {
+                        _tdsCtrl.text = calc.tdsAmount.toStringAsFixed(2);
+                        _amountCtrl.text = calc.netCashAmount.toStringAsFixed(
+                          2,
+                        );
+                      });
+                    },
+                  ),
+                ActionChip(
+                  label: const Text('Clear', style: TextStyle(fontSize: 11)),
+                  onPressed: () {
+                    setState(() {
+                      _tdsCtrl.text = '0.00';
+                      _amountCtrl.text = widget.balanceDue.toStringAsFixed(2);
+                    });
+                  },
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(

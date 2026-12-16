@@ -591,7 +591,9 @@ class SqlInvoiceRepository implements InvoiceRepository {
   ) {
     final itemsByInvoiceId = <String, List<dynamic>>{};
     for (final item in allItems) {
-      itemsByInvoiceId.putIfAbsent(item.invoiceId as String, () => []).add(item);
+      itemsByInvoiceId
+          .putIfAbsent(item.invoiceId as String, () => [])
+          .add(item);
     }
 
     final paymentsByInvoiceId = <String, List<dynamic>>{};
@@ -717,9 +719,8 @@ class SqlInvoiceRepository implements InvoiceRepository {
 
   @override
   Future<void> deleteInvoice(final String id) async {
-    await (database.update(database.invoices)..where(
-          (final t) => t.id.equals(id) & t.profileId.equals(profileId),
-        ))
+    await (database.update(database.invoices)
+          ..where((final t) => t.id.equals(id) & t.profileId.equals(profileId)))
         .write(InvoicesCompanion(deletedAt: Value(DateTime.now())));
   }
 
@@ -756,9 +757,8 @@ class SqlInvoiceRepository implements InvoiceRepository {
 
   @override
   Future<void> restoreInvoice(final String id) async {
-    await (database.update(database.invoices)..where(
-          (final t) => t.id.equals(id) & t.profileId.equals(profileId),
-        ))
+    await (database.update(database.invoices)
+          ..where((final t) => t.id.equals(id) & t.profileId.equals(profileId)))
         .write(const InvoicesCompanion(deletedAt: Value(null)));
   }
 
@@ -803,9 +803,8 @@ class SqlInvoiceRepository implements InvoiceRepository {
 
   @override
   Future<void> cancelInvoice(final String id, {final String? reason}) async {
-    await (database.update(database.invoices)..where(
-          (final t) => t.id.equals(id) & t.profileId.equals(profileId),
-        ))
+    await (database.update(database.invoices)
+          ..where((final t) => t.id.equals(id) & t.profileId.equals(profileId)))
         .write(
           InvoicesCompanion(
             status: const Value('Cancelled'),
@@ -821,13 +820,13 @@ class SqlInvoiceRepository implements InvoiceRepository {
       final profileInvoicesSubquery = database.selectOnly(database.invoices)
         ..addColumns([database.invoices.id])
         ..where(database.invoices.profileId.equals(profileId));
-      await (database.delete(database.invoiceItems)..where(
-            (final t) => t.invoiceId.isInQuery(profileInvoicesSubquery),
-          ))
+      await (database.delete(
+            database.invoiceItems,
+          )..where((final t) => t.invoiceId.isInQuery(profileInvoicesSubquery)))
           .go();
-      await (database.delete(database.payments)..where(
-            (final t) => t.invoiceId.isInQuery(profileInvoicesSubquery),
-          ))
+      await (database.delete(
+            database.payments,
+          )..where((final t) => t.invoiceId.isInQuery(profileInvoicesSubquery)))
           .go();
       await (database.delete(
         database.invoices,
