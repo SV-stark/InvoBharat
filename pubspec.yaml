@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  pdf: ^3.10.8
+  pdf: ^3.14.0
   printing: ^5.11.0
   intl: ^0.20.3
   go_router: ^18.1.1
