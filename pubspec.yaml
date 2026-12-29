@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   pdf: ^3.10.8
-  printing: ^5.11.0
+  printing: ^6.0.0
   intl: ^0.20.3
   go_router: ^18.1.1
   path_provider: ^2.1.2
