@@ -26,7 +26,7 @@ dependencies:
   csv_plus: ^1.13.2
   excel_plus: ^2.30.0
 
-  archive: ^4.5.0
+  archive: ^4.8.3
   url_launcher: ^6.3.2
 
   freezed_annotation: ^3.1.0
