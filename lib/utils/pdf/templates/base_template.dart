@@ -36,10 +36,7 @@ abstract class BasePdfTemplate implements InvoiceTemplate {
     final pw.EdgeInsets margin = const pw.EdgeInsets.all(32),
   }) {
     final isCancelled = invoice.isCancelled;
-    final isDraft = !isCancelled && invoice.status.toLowerCase() == 'draft';
-    final watermarkText = isCancelled
-        ? 'CANCELLED'
-        : (isDraft ? 'DRAFT' : null);
+    final watermarkText = isCancelled ? 'CANCELLED' : null;
 
     return pw.PageTheme(
       pageFormat: PdfPageFormat.a4,
@@ -64,9 +61,7 @@ abstract class BasePdfTemplate implements InvoiceTemplate {
                         font: fontBold,
                         fontSize: 76,
                         fontWeight: pw.FontWeight.bold,
-                        color: isCancelled
-                            ? PdfColors.red600
-                            : PdfColors.grey600,
+                        color: PdfColors.red600,
                       ),
                     ),
                   ),

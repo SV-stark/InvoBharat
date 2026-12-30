@@ -510,5 +510,30 @@ void main() {
         }
       },
     );
+
+    test(
+      'Draft invoices do not render a watermark while cancelled invoices do',
+      () {
+        final font = pw.Font.helvetica();
+        final fontBold = pw.Font.helveticaBold();
+        final template = ModernTemplate();
+
+        final draftInv = _makeInvoice(status: 'Draft');
+        final draftTheme = template.buildPageTheme(
+          invoice: draftInv,
+          font: font,
+          fontBold: fontBold,
+        );
+        expect(draftTheme.buildBackground, isNull);
+
+        final cancelledInv = _makeInvoice(status: 'Cancelled');
+        final cancelledTheme = template.buildPageTheme(
+          invoice: cancelledInv,
+          font: font,
+          fontBold: fontBold,
+        );
+        expect(cancelledTheme.buildBackground, isNotNull);
+      },
+    );
   });
 }

@@ -8,7 +8,7 @@
   [![Windows Build](https://github.com/SV-stark/InvoBharat/actions/workflows/windows_build.yml/badge.svg)](https://github.com/SV-stark/InvoBharat/actions/workflows/windows_build.yml)
   [![Linux Build](https://github.com/SV-stark/InvoBharat/actions/workflows/linux_build.yml/badge.svg)](https://github.com/SV-stark/InvoBharat/actions/workflows/linux_build.yml)
   ![License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=flat-square)
-  ![Version](https://img.shields.io/badge/version-1.3.0-blue?style=flat-square)
+  ![Version](https://img.shields.io/badge/version-1.3.1-blue?style=flat-square)
 
   _Empowering freelancers and small businesses with instant, GST-compliant invoicing._
 
