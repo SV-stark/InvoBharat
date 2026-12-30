@@ -221,10 +221,10 @@ packages:
     dependency: "direct main"
     description:
       name: csv_plus
-      sha256: "503dfe093e2e788a2d787ac3d06e3cd5d3ec86b7a9f230a8ae5e56bffa354199"
+      sha256: f8dbd3e505dba9e6bb176ab3cb47ef10a7dab6725f1c13dc5c13b92395dd63c3
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.2"
+    version: "1.13.3"
   cupertino_ui:
     dependency: transitive
     description:

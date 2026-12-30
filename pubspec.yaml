@@ -23,7 +23,7 @@ dependencies:
   drift: ^2.36.0
   sqlite3: ^3.9.4
   path: ^1.9.0
-  csv_plus: ^1.13.2
+  csv_plus: ^1.13.3
   excel_plus: ^2.30.0
 
   archive: ^4.8.3
