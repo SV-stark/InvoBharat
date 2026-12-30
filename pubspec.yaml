@@ -37,7 +37,7 @@ dependencies:
   indian_formatters: ^0.0.2
   money2: ^6.3.2
   drift_flutter: ^0.3.0
-  gap: ^3.0.1
+  gap: ^3.1.1
   skeletonizer: ^3.0.0
   file_saver: ^0.9.1
   talker_flutter: ^5.3.0
